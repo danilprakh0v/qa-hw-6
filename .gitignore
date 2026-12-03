@@ -1,0 +1,8 @@
+.idea/
+.DS_Store
+__pycache__/
+.pytest_cache/
+.venv/
+server/accounts.*
+static-analysis.md
+qa-hw-6.zip
