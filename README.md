@@ -1,6 +1,6 @@
 <div align="center">
 
-<sub>QA · ДОМАШНЕЕ ЗАДАНИЕ 06</sub>
+<img src="docs/assets/readme-hero.svg" width="100%" alt="QA · Домашнее задание 06" />
 
 # Статический анализ и CI
 
