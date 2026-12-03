@@ -1,22 +1,32 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&amp;color=gradient&amp;customColorList=12,13,14&amp;height=160&amp;text=QA%20%2F%20HW%2006&amp;fontSize=48&amp;fontColor=ffffff&amp;fontAlignY=38" width="100%" alt="QA Homework 06" />
+<sub>QA · ДОМАШНЕЕ ЗАДАНИЕ 06</sub>
 
 # Статический анализ и CI
 
-[![GitHub Actions](https://github.com/danilprakh0v/qa-hw-6/actions/workflows/static-analysis.yml/badge.svg?branch=main)](https://github.com/danilprakh0v/qa-hw-6/actions/workflows/static-analysis.yml)
-![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?style=flat-square&logo=python&logoColor=white)
-![Java 17](https://img.shields.io/badge/Java-17-ED8B00?style=flat-square&logo=openjdk&logoColor=white)
+От форматирования Python-кода до системных тестов с Java-сервером.
 
-[Быстрый старт](#быстрый-старт) · [Порядок проверок](#порядок-проверок) · [Отчёты](#отчёты)
+[![Статус GitHub Actions](https://github.com/danilprakh0v/qa-hw-6/actions/workflows/static-analysis.yml/badge.svg?branch=main)](https://github.com/danilprakh0v/qa-hw-6/actions/workflows/static-analysis.yml)
+
+**Python 3.11** · **Java 17** · **pytest**
+
+[Запустить локально](#локальный-запуск) · [Посмотреть проверки](#цепочка-ci) · [Открыть отчёты](#отчёты)
 
 </div>
 
-Учебный проект по QA на примере Python-клиента для работы со счетами. Один запуск проверяет форматирование, сложность, типы, мёртвый код и потенциальные уязвимости, затем выполняет весь набор тестов. Системные тесты проверяют регистрацию и повторный вход через комплектный Java-сервер.
+---
 
-## Быстрый старт
+## Результат
 
-Понадобятся **Python 3.11** и **Java 17**. Команда `java -version` должна показывать Java 17.
+| Статический анализ | Тесты | GitHub Actions |
+| :---: | :---: | :---: |
+| **6 из 6** проверок с кодом `0` | **71** пройден · **2** системных | [Подтверждённый прогон](https://github.com/danilprakh0v/qa-hw-6/actions/runs/47180445539) |
+
+Системные тесты проверяют регистрацию и повторный вход через Python-клиент. Фикстура запускает комплектный Java-сервер на свободном порту, ждёт готовности и останавливает его после тестов.
+
+## Локальный запуск
+
+Установи **Python 3.11** и **Java 17** и убедись, что `java -version` показывает версию 17.
 
 ```bash
 git clone https://github.com/danilprakh0v/qa-hw-6.git
@@ -27,40 +37,42 @@ python -m pip install -r requirements.txt -r requirements-analysis.txt
 python scripts/static_analysis.py static-analysis.md
 ```
 
-В PowerShell виртуальное окружение активируется командой `.venv\Scripts\Activate.ps1`. Для запуска только тестов выполни `python -m pytest`. Системная фикстура сама выбирает свободный порт, запускает сервер и останавливает его после тестов.
+Отчёт появится в `static-analysis.md`. Для запуска только тестов используй `python -m pytest`.
 
-## Порядок проверок
+<details>
+<summary>Виртуальное окружение в PowerShell</summary>
 
-```mermaid
-flowchart LR
-    A["Black"] --> B["Flake8"] --> C["CCR001 ≤ 7"] --> D["Pyrefly"]
-    D --> E["Vulture"] --> F["Bandit"] --> G["pytest"]
-    G --> H["Markdown-отчёт"]
+После клонирования репозитория и перехода в его каталог выполни:
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
 ```
 
-| Этап | Что проверяется |
-| --- | --- |
-| **1. Black** | Форматирование исходников, тестов, скрипта CI и белого списка в режиме `--check --diff` |
-| **2. Flake8** | Стиль и базовые ошибки в `src/` |
-| **3. CCR001** | Когнитивная сложность методов в `src/` с порогом 7 |
-| **4. Pyrefly** | Типы по конфигурации `pyrefly.toml` |
-| **5. Vulture** | Мёртвый код в `src/` и отдельная диагностика `tests/` |
-| **6. Bandit** | Потенциальные уязвимости в `src/` без фильтра по уровню и отдельная диагностика `tests/` |
-| **7. pytest** | Модульные, интеграционные и системные тесты |
+Затем выполни две последние команды из основного блока.
 
-GitHub Actions запускает цепочку на `push` и `pull_request`. Сбой обязательной проверки останавливает цепочку. Дополнительные сканирования тестов сохраняют собственный вывод и коды возврата. Успешный запуск публикует Markdown в **Job Summary** и как artifact **static-analysis**.
+</details>
 
-## Структура проекта
+## Цепочка CI
 
-| Путь | Назначение |
-| --- | --- |
-| [`src/ru/hse/`](src/ru/hse/) | Клиент, менеджер аккаунтов, интерфейсы источников данных и обработка ответов |
-| [`tests/`](tests/) · [`server/`](server/) | Набор pytest и Java-сервер для системных сценариев |
-| [`scripts/static_analysis.py`](scripts/static_analysis.py) | Общая точка входа для локальных проверок и CI |
-| [`.github/workflows/static-analysis.yml`](.github/workflows/static-analysis.yml) | Настройка окружения, запуск проверок и публикация отчёта |
+| | Инструмент | Проверка |
+| ---: | --- | --- |
+| 1 | **Black** | Форматирование с `--check --diff` |
+| 2 | **Flake8** | Стиль и базовые ошибки в `src/` |
+| 3 | **Flake8 · CCR001** | Когнитивная сложность в `src/` ≤ 7 |
+| 4 | **Pyrefly** | Типизация по [`pyrefly.toml`](pyrefly.toml) |
+| 5 | **Vulture** | Мёртвый код в `src/` и диагностика `tests/` |
+| 6 | **Bandit** | Потенциальные уязвимости в `src/` и диагностика `tests/` |
+| 7 | **pytest** | Модульные, интеграционные и системные тесты |
+
+[Workflow](.github/workflows/static-analysis.yml) запускается на `push` и `pull_request`. [Общий скрипт](scripts/static_analysis.py) выполняет проверки последовательно и останавливается при сбое обязательного шага. Вывод и коды возврата дополнительных сканирований `tests/` сохраняются в отчёте. GitHub Actions публикует его в Job Summary и прикладывает как artifact успешного запуска.
 
 ## Отчёты
 
-- [Разбор правок](REPORT.md) — причины замечаний, решения и сравнение результатов до и после.
-- [Исходный вывод](docs/before.log) и [итоговый локальный отчёт](docs/local-analysis.md) — команды, вывод анализаторов и коды возврата.
-- [Подтверждённый прогон](https://github.com/danilprakh0v/qa-hw-6/actions/runs/47180445539) — шесть обязательных проверок с кодом `0` и **71 пройденный тест**, включая два системных.
+| Материал | Что внутри |
+| --- | --- |
+| [Аналитический разбор](REPORT.md) | Причины ошибок, обоснование изменений и разбор срабатываний в тестах |
+| [Исходный вывод](docs/before.log) · [Итоговый локальный вывод](docs/local-analysis.md) | Команды, сообщения инструментов и коды возврата до и после правок |
+| [Artifact GitHub Actions](https://github.com/danilprakh0v/qa-hw-6/actions/runs/47180445539/artifacts/15761323610) | Фактический Markdown-отчёт подтверждённого Linux-прогона |
+
+Исходники клиента находятся в [`src/ru/hse/`](src/ru/hse/), сценарии pytest — в [`tests/`](tests/), сервер и его зависимости — в [`server/`](server/).
